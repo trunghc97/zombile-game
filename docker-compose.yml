@@ -1,0 +1,50 @@
+services:
+  # Blockchain service (Hardhat node)
+  blockchain:
+    build:
+      context: ./blockchain
+      dockerfile: Dockerfile
+    container_name: zombie-blockchain
+    ports:
+      - "8545:8545"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./blockchain:/app
+      - /app/node_modules
+    networks:
+      - zombie-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8545"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend service (React app)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: zombie-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - blockchain
+    environment:
+      - REACT_APP_BLOCKCHAIN_URL=http://blockchain:8545
+    networks:
+      - zombie-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  zombie-network:
+    driver: bridge
+
+volumes:
+  node_modules:

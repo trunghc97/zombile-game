@@ -1,0 +1,27 @@
+# Sử dụng Node.js 18 LTS
+FROM node:18-alpine
+
+# Cài đặt các dependencies cần thiết
+RUN apk add --no-cache git python3 make g++
+
+# Tạo thư mục làm việc
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Cài đặt dependencies
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Expose port cho Hardhat node
+EXPOSE 8545
+
+# Script để chạy Hardhat node và deploy contract
+COPY start-blockchain.sh /start-blockchain.sh
+RUN chmod +x /start-blockchain.sh
+
+# Chạy script khởi động
+CMD ["/start-blockchain.sh"]
