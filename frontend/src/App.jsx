@@ -23,6 +23,44 @@ function App() {
         });
         setAccount(accounts[0]);
         
+        // Đảm bảo đúng mạng (chainId khớp với contractInfo.chainId)
+        const expectedChainId = Number(contractInfo.chainId || 31337);
+        const hexChainId = '0x' + expectedChainId.toString(16);
+
+        try {
+          const tmpProvider = new ethers.BrowserProvider(window.ethereum);
+          const network = await tmpProvider.getNetwork();
+          const currentChainId = Number(network.chainId);
+          if (currentChainId !== expectedChainId) {
+            try {
+              await window.ethereum.request({
+                method: 'wallet_switchEthereumChain',
+                params: [{ chainId: hexChainId }]
+              });
+            } catch (switchErr) {
+              // Nếu mạng chưa được thêm trong MetaMask, thêm mới
+              if (switchErr?.code === 4902 || switchErr?.data?.originalError?.code === 4902) {
+                await window.ethereum.request({
+                  method: 'wallet_addEthereumChain',
+                  params: [{
+                    chainId: hexChainId,
+                    chainName: contractInfo.network || 'Localhost 31337',
+                    nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
+                    rpcUrls: ['http://127.0.0.1:8545'],
+                    blockExplorerUrls: []
+                  }]
+                });
+              } else {
+                throw switchErr;
+              }
+            }
+          }
+        } catch (netErr) {
+          console.error('Lỗi kiểm tra/switch mạng:', netErr);
+          setMessage('❌ Vui lòng chuyển MetaMask sang mạng 31337 (localhost).');
+          return;
+        }
+
         // Tạo provider và contract instance với ethers v6
         const provider = new ethers.BrowserProvider(window.ethereum);
         setProvider(provider);
@@ -66,7 +104,14 @@ function App() {
       setZombies(formattedZombies);
     } catch (error) {
       console.error('Lỗi load zombies:', error);
-      setMessage('❌ Lỗi load danh sách zombie: ' + error.message);
+      const isBadData = error?.code === 'BAD_DATA' || /could not decode result data/i.test(String(error?.message || ''));
+      if (isBadData) {
+        setMessage(
+          `❌ Lỗi load danh sách zombie: Có thể sai mạng hoặc địa chỉ contract. Hãy chuyển MetaMask sang mạng ${contractInfo.network || 'localhost'} (chainId ${contractInfo.chainId}) và đảm bảo đã deploy đúng địa chỉ ${contractInfo.address}.`
+        );
+      } else {
+        setMessage('❌ Lỗi load danh sách zombie: ' + error.message);
+      }
     }
   };
 
@@ -80,7 +125,18 @@ function App() {
     setLoading(true);
     try {
       const randomDna = Math.floor(Math.random() * 1000000);
-      const tx = await contract.createZombie(randomDna);
+      // Legacy tx để tránh MetaMask kẹt Review alert trên local
+      const network = await provider.getNetwork();
+      const isLocal = Number(network.chainId) === 31337;
+      // Dùng legacy tx type:0 và gasPrice cực nhỏ để tránh kẹt popup
+      const gasPrice = isLocal ? 1n : (await provider.getFeeData()).gasPrice || ethers.parseUnits('1', 'gwei');
+      const estimated = await contract.createZombie.estimateGas(randomDna).catch(() => null);
+      const gasLimit = estimated ? estimated + (estimated / 5n) : 300000n; // +20% hoặc fallback
+      const tx = await contract.createZombie(randomDna, {
+        type: 0,
+        gasPrice,
+        gasLimit
+      });
       await tx.wait();
       
       setMessage('✅ Đã tạo zombie thành công! DNA: ' + randomDna);
@@ -106,7 +162,17 @@ function App() {
 
     setLoading(true);
     try {
-      const tx = await contract.battle(attackerId, defenderId);
+      const network = await provider.getNetwork();
+      const isLocal = Number(network.chainId) === 31337;
+      // Dùng legacy tx type:0 và gasPrice cực nhỏ để tránh kẹt popup
+      const gasPrice = isLocal ? 1n : (await provider.getFeeData()).gasPrice || ethers.parseUnits('1', 'gwei');
+      const estimated = await contract.battle.estimateGas(attackerId, defenderId).catch(() => null);
+      const gasLimit = estimated ? estimated + (estimated / 5n) : 300000n; // +20% hoặc fallback
+      const tx = await contract.battle(attackerId, defenderId, {
+        type: 0,
+        gasPrice,
+        gasLimit
+      });
       const receipt = await tx.wait();
       
       // Tìm event BattleResult trong receipt

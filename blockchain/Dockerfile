@@ -1,5 +1,5 @@
-# Sử dụng Node.js 18 LTS
-FROM node:18-alpine
+# Sử dụng Node.js 20 LTS (Hardhat hỗ trợ tốt hơn)
+FROM node:20-alpine
 
 # Cài đặt các dependencies cần thiết
 RUN apk add --no-cache git python3 make g++

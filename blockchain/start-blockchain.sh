@@ -1,8 +1,9 @@
 #!/bin/sh
 
-echo "🚀 Compile contracts..."
+echo "📦 Cài đặt dependencies..."
+npm ci || npm install
 
-# Compile contracts trước
+echo "🚀 Compile contracts..."
 npx hardhat compile
 
 echo "🚀 Khởi động Hardhat node..."

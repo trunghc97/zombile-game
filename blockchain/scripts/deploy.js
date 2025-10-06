@@ -31,6 +31,7 @@ async function main() {
   
   // Lưu contract address vào file để frontend sử dụng
   const fs = require('fs');
+  const path = require('path');
   const contractInfo = {
     address: zombieGame.address,
     network: network.name,
@@ -38,12 +39,30 @@ async function main() {
     deployedAt: new Date().toISOString()
   };
   
-  fs.writeFileSync(
-    '../frontend/src/contracts/ZombieGame.json', 
-    JSON.stringify(contractInfo, null, 2)
-  );
-  
-  console.log("💾 Đã lưu contract info vào frontend/src/contracts/ZombieGame.json");
+  const candidatePaths = [
+    path.resolve(__dirname, '../../frontend/src/contracts/ZombieGame.json'),
+    path.resolve(__dirname, '../../../frontend/src/contracts/ZombieGame.json'),
+    path.resolve('/workspace/frontend/src/contracts/ZombieGame.json'),
+    path.resolve('/app/../frontend/src/contracts/ZombieGame.json')
+  ];
+
+  let saved = false;
+  for (const p of candidatePaths) {
+    try {
+      // đảm bảo thư mục tồn tại
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, JSON.stringify(contractInfo, null, 2));
+      console.log(`💾 Đã lưu contract info vào ${p}`);
+      saved = true;
+      break;
+    } catch (e) {
+      // thử path tiếp theo
+    }
+  }
+
+  if (!saved) {
+    console.warn('⚠️ Không thể ghi file contract info vào frontend. Hãy cập nhật thủ công:', contractInfo);
+  }
 }
 
 main()

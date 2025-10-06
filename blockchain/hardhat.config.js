@@ -14,7 +14,9 @@ module.exports = {
   networks: {
     // Local Hardhat network
     hardhat: {
-      chainId: 31337
+      chainId: 31337,
+      initialBaseFeePerGas: 0,
+      gas: 0
     },
     // Local development network
     localhost: {

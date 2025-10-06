@@ -46,7 +46,7 @@ contract ZombieGame is ERC721, Ownable {
      * @param _dna DNA của zombie (số ngẫu nhiên)
      */
     function createZombie(uint256 _dna) public {
-        require(ownerZombieCount[msg.sender] < 10, "Mỗi người chỉ được tạo tối đa 10 zombie");
+        require(ownerZombieCount[msg.sender] < 10, unicode"Mỗi người chỉ được tạo tối đa 10 zombie");
         
         _zombieIds.increment();
         uint256 newZombieId = _zombieIds.current();
@@ -74,10 +74,10 @@ contract ZombieGame is ERC721, Ownable {
      * @param _defenderId ID của zombie phòng thủ
      */
     function battle(uint256 _attackerId, uint256 _defenderId) public {
-        require(ownerOf(_attackerId) == msg.sender, "Bạn không sở hữu zombie tấn công");
-        require(ownerOf(_defenderId) != msg.sender, "Không thể đấu với zombie của chính mình");
-        require(zombies[_attackerId].readyTime <= block.timestamp, "Zombie chưa sẵn sàng đấu");
-        require(zombies[_defenderId].readyTime <= block.timestamp, "Zombie đối thủ chưa sẵn sàng đấu");
+        require(ownerOf(_attackerId) == msg.sender, unicode"Bạn không sở hữu zombie tấn công");
+        require(ownerOf(_defenderId) != msg.sender, unicode"Không thể đấu với zombie của chính mình");
+        require(zombies[_attackerId].readyTime <= block.timestamp, unicode"Zombie chưa sẵn sàng đấu");
+        require(zombies[_defenderId].readyTime <= block.timestamp, unicode"Zombie đối thủ chưa sẵn sàng đấu");
         
         Zombie storage attacker = zombies[_attackerId];
         Zombie storage defender = zombies[_defenderId];
