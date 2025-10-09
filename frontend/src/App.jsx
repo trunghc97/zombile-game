@@ -46,7 +46,7 @@ function App() {
                     chainId: hexChainId,
                     chainName: contractInfo.network || 'Localhost 31337',
                     nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
-                    rpcUrls: ['http://127.0.0.1:8545'],
+                    rpcUrls: ['http://localhost:8545'],
                     blockExplorerUrls: []
                   }]
                 });

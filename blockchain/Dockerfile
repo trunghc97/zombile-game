@@ -10,8 +10,8 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Cài đặt dependencies
-RUN npm install
+# Cài đặt dependencies với retry và timeout
+RUN npm install --timeout=300000 --retry=3
 
 # Copy source code
 COPY . .

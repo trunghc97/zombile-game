@@ -4,12 +4,25 @@ async function main() {
   console.log("🚀 Bắt đầu deploy ZombieGame contract...");
   
   try {
+    // Lấy signer và kiểm tra balance
+    const [deployer] = await ethers.getSigners();
+    console.log("👤 Deploying với tài khoản:", deployer.address);
+    
+    const balance = await deployer.getBalance();
+    console.log("💰 Balance:", ethers.formatEther(balance), "ETH");
+    
+    if (balance === 0n) {
+      throw new Error("❌ Tài khoản không có ETH! Hãy chạy 'npm run node' trước.");
+    }
+    
     // Lấy contract factory
     const ZombieGame = await ethers.getContractFactory("ZombieGame");
     
-    // Deploy contract
+    // Deploy contract với gas limit cao hơn
     console.log("📝 Đang deploy contract...");
-    const zombieGame = await ZombieGame.deploy();
+    const zombieGame = await ZombieGame.deploy({
+      gasLimit: 3000000 // Tăng gas limit
+    });
     
     // Chờ contract được deploy
     await zombieGame.deployed();
@@ -19,14 +32,15 @@ async function main() {
     
     // Tạo một zombie mẫu để test
     console.log("\n🎮 Tạo zombie mẫu...");
-    const [owner] = await ethers.getSigners();
     const randomDna = Math.floor(Math.random() * 1000000);
     
-    const tx = await zombieGame.createZombie(randomDna);
+    const tx = await zombieGame.createZombie(randomDna, {
+      gasLimit: 500000 // Gas limit cho transaction
+    });
     await tx.wait();
     
     console.log("✅ Đã tạo zombie mẫu với DNA:", randomDna);
-    console.log("👤 Owner:", owner.address);
+    console.log("👤 Owner:", deployer.address);
     
     // Lưu contract address vào file để frontend sử dụng
     const fs = require('fs');

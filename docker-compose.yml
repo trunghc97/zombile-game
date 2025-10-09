@@ -25,18 +25,18 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     container_name: zombie-frontend
     ports:
-      - "3000:3000"
+      - "5173:5173"
     depends_on:
       - blockchain
     environment:
-      - REACT_APP_BLOCKCHAIN_URL=http://blockchain:8545
+      - VITE_BLOCKCHAIN_URL=http://localhost:8545
     networks:
       - zombie-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
       interval: 30s
       timeout: 10s
       retries: 3

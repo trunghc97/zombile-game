@@ -17,7 +17,7 @@ sleep 10
 echo "📝 Deploy contract..."
 
 # Deploy contract
-npx hardhat run scripts/deploy.js --network localhost
+npx hardhat run docker-deploy.js --network localhost
 
 echo "✅ Blockchain đã sẵn sàng!"
 echo "📍 RPC URL: http://localhost:8545"
