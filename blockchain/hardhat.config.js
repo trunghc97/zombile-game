@@ -16,7 +16,11 @@ module.exports = {
     hardhat: {
       chainId: 31337,
       initialBaseFeePerGas: 0,
-      gas: 0
+      gas: 0,
+      accounts: {
+        count: 20,
+        accountsBalance: "10000000000000000000000" // 10000 ETH
+      }
     },
     // Local development network
     localhost: {
